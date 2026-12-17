@@ -1,0 +1,9 @@
+# Copy to a new file (e.g. proxmox.yaml) and edit. Real files are git-ignored.
+vars_are_example: true   # delete this line in your real file
+
+packages:
+  - vim
+  - curl
+admin_user: changeme
+admin_group: admins
+managed_service: ssh

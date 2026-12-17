@@ -1,0 +1,36 @@
+- name: Setup
+  hosts: pvelab
+  connection: ssh
+
+  vars_files:
+    - "../env/{{ vars | default('example-vars.yaml') }}"
+
+  tasks:
+
+    - name: Install packages and keep them updated
+      ansible.builtin.package:
+        name: "{{ packages }}"
+        state: latest
+
+    - name: Create admin user
+      ansible.builtin.user:
+        name: "{{ admin_user }}"
+        groups: "{{ admin_group }}"
+        append: true
+        shell: /bin/bash
+        create_home: true
+
+    - name: Add admin to sudoers
+      ansible.builtin.copy:
+        content: "%{{ admin_group }} ALL=(ALL) NOPASSWD: ALL\n"
+        dest: /etc/sudoers.d/99-ansible
+        owner: root
+        group: root
+        mode: "0440"
+        validate: "visudo -cf %s"
+
+    - name: Enable and run service
+      ansible.builtin.service:
+        name: "{{ managed_service }}"
+        state: started
+        enabled: true
